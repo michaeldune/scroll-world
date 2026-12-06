@@ -2,15 +2,16 @@
 name: scroll-world
 description: >
   Build an immersive scroll-scrubbed "fly through the world" landing page for any
-  industry or brand using Higgsfield. As the visitor scrolls, a pre-rendered camera
+  industry or brand. As the visitor scrolls, a pre-rendered camera
   flies from outside each scene into its interior, then flows on to the next scene
   with NO cuts — one continuous connected flight (Emons-style isometric diorama world,
   or any art direction you pick). The skill interviews the user for the topic, the
   story beats/sections, and brand kit, then generates cohesive scenes + seamless camera
-  clips with Higgsfield and wires a portable, framework-agnostic scroll-scrub engine.
-  The video chain renders through Monid by default (Seedance 2.0, pay-per-clip
-  USD — capability re-checked each build, see Step 4) with Higgsfield credits as
-  the fallback biller. Use when the user wants a "3D world" /
+  clips and wires a portable, framework-agnostic scroll-scrub engine. Renders
+  locally and free through SimpliGen (Qwen Image stills, MiniMax H3 or LTX 2.5
+  video) when its MCP tools are connected; otherwise the cloud route: stills on
+  Higgsfield, the video chain on Monid (Seedance 2.0, pay-per-clip USD) with
+  Higgsfield credits as the fallback biller. Use when the user wants a "3D world" /
   "browse-through-the-industry" hero, a scroll cinematic, a diorama landing, or to
   turn a business into a scrollable world.
 allowed-tools: Bash, Read, Write, Edit, AskUserQuestion, Skill
@@ -20,9 +21,10 @@ allowed-tools: Bash, Read, Write, Edit, AskUserQuestion, Skill
 
 Produces a landing page where **scroll drives a camera**: it dives from outside a scene
 into its interior, then flies out and into the next scene, continuously, with no visible
-cuts. The visuals are AI-generated — stills via Higgsfield (or Codex), the video chain
-via **Monid by default** (pay-per-clip Seedance 2.0; Higgsfield credits as fallback) —
-and the page just scrubs pre-rendered video by scroll position. This is the same technique behind Apple's scroll-through product
+cuts. The visuals are AI-generated — **locally through SimpliGen when it is connected**
+(no credits; `references/simpligen-backend.md`), otherwise stills via Higgsfield (or
+Codex) and the video chain via Monid (pay-per-clip Seedance 2.0; Higgsfield credits as
+fallback) — and the page just scrubs pre-rendered video by scroll position. This is the same technique behind Apple's scroll-through product
 pages — the camera genuinely moves, scroll only drives time.
 
 **What you generate:** N scene stills → N "dive-in" camera clips → N-1 "connector" clips
@@ -37,14 +39,21 @@ connector. Getting this wrong is the single most common failure and produces a v
 Do not assume a frontend framework. The scrub engine in `references/scrub-engine.js` is
 self-contained vanilla JS (it builds its own DOM + injects its own CSS into a container
 you give it), so it drops into plain HTML, Next.js, Vue, a Python-served page, anything.
-The value of this skill is the Higgsfield pipeline, the prompts, and the seam method —
+The value of this skill is the generation pipeline, the prompts, and the seam method —
 not the framework.
 
 ---
 
 ## Step 0 — Bootstrap
 
-1. **Monid CLI — the default video-chain backend.** Check `monid --version`,
+0. **SimpliGen — the default backend when its MCP tools (`mcp__simpligen__*`) are
+   present.** `get_status` must report `engineRunning: true`, and `list_capabilities`
+   must show the chosen still and video presets as `localReady`
+   (`references/simpligen-backend.md` has the roster). Then stills AND chain render
+   locally at $0, items 1, 2 and 5 below are skipped, and only ffmpeg (3) and the
+   optional knockout tool (4) are needed. No SimpliGen tools, or the user wants the
+   1080p cloud chain: continue with item 1.
+1. **Monid CLI — the default cloud video-chain backend.** Check `monid --version`,
    `monid keys list` (active key) and `monid balance` — the chain is billed per
    clip in USD (Step 1.7 has the numbers; a 1080p N=6 chain ≈ $27). If the CLI is
    missing or the balance can't cover the chain, say so and fall back to
@@ -92,7 +101,7 @@ default. Cover:
    industry/product + a one-line pitch (e.g. "a bubble tea company, from leaf to last
    sip"), and a brand name if they have one; otherwise you'll propose one below.
 2. **Brand kit** — offer three paths, pick one:
-   - Import from a URL: `higgsfield marketing-studio brand-kits fetch --url <site> --wait`
+   - Import from a URL (Higgsfield CLI only): `higgsfield marketing-studio brand-kits fetch --url <site> --wait`
      (pulls name, colours, tone). Then read it back with `brand-kits list --json`.
    - The user hands you palette + name + tone directly.
    - You propose a palette + name and let them approve.
@@ -133,7 +142,8 @@ default. Cover:
    landscape film — which roughly doubles the Higgsfield credit spend (state the
    estimated number)."*
    Options: "Desktop only" / "Desktop + mobile (native 9:16 — ~2× credits)". The
-   credit cost must be stated to the user, not just implied.
+   credit cost must be stated to the user, not just implied. On SimpliGen the price is
+   GPU time instead: state the extra render time (roughly doubled).
    What the answer gates:
    - **Yes** → render the parallel 9:16 portrait chain and ship it as the mobile variants
      (Step 6 / pipeline.md §6b): portrait start canvases → 9:16 dives + connectors
@@ -152,6 +162,13 @@ default. Cover:
    render tiers (`AskUserQuestion`), then compute and state the estimated total for
    the user's N scenes — `N stills + (2N−1) videos [videos ×2 if mobile] + ~15%
    re-roll headroom` — and get a go before generating.
+   - **SimpliGen (local) instead of the tiers below**: $0 per clip, priced in GPU
+     time. Tiers: Draft = pi-H3 at 480p, Standard = pi-H3 at 768p (default),
+     Quality = PRISM DMAD PDMD at 768p (preset ids and the untested cases in
+     `references/simpligen-backend.md`). Measured on a 12 GB card: 1–1.5 min per
+     still, about 1.5 min per 5 s pi-H3 768p connector; state the total time for
+     `N stills + (2N−1) videos` and get a go. Trade-off to say out loud: 768p, not
+     the cloud route's 1080p. The Monid/Higgsfield bullets below then do not apply.
    - **Video tier** (roster only — every option frame-locks seams, Step 4):
 
      | Tier | Model | Rough cost |
@@ -223,6 +240,12 @@ contact shadow. <PALETTE hexes>. No text, no letters, no logos, centered, 3:2.
 Subject: <what is in THIS diorama>.
 ```
 
+- **SimpliGen backend:** same prompt, rendered by Qwen Image 2.1 through the MCP
+  `generate` call at **16:9** (not 3:2 — the H3/LTX presets offer no 3:2, and a 16:9
+  still is exactly the 768p video frame), one seed for all N; copy each job's
+  `resultPath` to `$WORK/still_<name>.png`. Exact call in
+  `references/simpligen-backend.md`. The Higgsfield and Codex commands below are the
+  cloud route.
 - Run all N concurrently, detached. Command per scene:
   `higgsfield generate create gpt_image_2 --prompt "$(cat scene_i.txt)" --aspect_ratio 3:2 --resolution 2k --quality high --wait --wait-timeout 15m --json > scene_i.json 2>scene_i.err`
 - Result URL is `.[]0.result_url` in the `--wait --json` output. `curl` it down.
@@ -289,7 +312,15 @@ against the CLI:
 | `kling3_0` | ✓ / ✓ | Full chain — tested: `--mode std --sound off --duration 5` with start+end images accepted, seams frame-lock cleanly. **No `--resolution` param** (don't pass one; `--mode std` returns **720p native** — encode what ffprobe reports, never upscale). Sound defaults **on** → `--sound off`. `--duration` default 5, try 10 for legs. Different content filter than Seedance — the sanctioned NSFW fallback. |
 | `seedance_2_0_mini` | ✓ / ✓ | Cheap draft tier that keeps frame-locking (720p). The previz tier: run the whole chain here first, then re-render final legs on the full model — still seamless, so it translates directly. |
 
-Those three are the roster — all do both architectures. (`kling3_0_turbo` also frame-locks
+**SimpliGen roster (local, $0):** the same rule holds — every chained clip needs a
+first frame, connectors a last frame too. `minimax-h3-pi-i2v` (pi-H3, 768p) takes
+both and does dives, connectors and legs — the SimpliGen default; PRISM DMAD PDMD is
+its slower quality tier; `ltx-2.5-fml-int8` (720p) frame-locks connectors but
+**requires** two frames, so it cannot render dives or legs. pi-H3 and LTX FML both
+passed the connector probe (2026-12-06); ids, results, prompt formats and what is
+still untested are in `references/simpligen-backend.md`.
+
+Those three are the cloud roster — all do both architectures. (`kling3_0_turbo` also frame-locks
 via `--start-image`, but has no `--end-image`, so it's architecture-A-only and can't make
 connectors; it also takes a different flag set — no `--mode`, has `--resolution` — so it
 doesn't drop into the pipeline as-is. It's not in the default roster; only reach for it, and
@@ -312,7 +343,7 @@ Rules:
   but the render-character shift reads as a subtle pop. The one sanctioned exception is
   the NSFW fallback for a single stubborn clip (Gotchas) — a slight character shift on
   one 5s connector beats a missing connector.
-- Default to `seedance_2_0`, rendered through **Monid by default** (per-clip USD —
+- On SimpliGen, default to pi-H3 (above). On the cloud route, default to `seedance_2_0`, rendered through **Monid by default** (per-clip USD —
   next section) with Higgsfield credits as the fallback biller (Step 0.1/1.6); honor
   a user's stated preference **only if the model qualifies** (frame-locking). If it
   doesn't, say so and use a supported model — never ship a non-seamless build to
@@ -461,6 +492,9 @@ structure opens. Model: the chain model you picked above (default **`seedance_2_
   you'll mute).
 - Run concurrently, detached, then download each `.result_url`. Re-roll individual
   failures. Keep the raw 1080p sources — you need their frames next.
+- **SimpliGen:** pi-H3 at `768p (native)`, 16:9, `durationSeconds: 8`, the still as
+  the only reference image, prompt in H3's brief format (one-frame template in
+  `references/simpligen-backend.md`). Queue all N; the engine renders one at a time.
 
 ---
 
@@ -507,6 +541,11 @@ higgsfield generate create "$VMODEL" \
   $VOPTS --aspect_ratio 16:9 --duration 5 --wait --json
 # seedance: VOPTS="--mode std --resolution 1080p"; kling3_0: VOPTS="--mode std --sound off"
 ```
+
+On SimpliGen: upload both extracted frames, pass them as `referenceImages`
+`[dive_i_last, dive_next_first]` with `durationSeconds: 5`, and write the prompt in
+the chain preset's format (H3: the two-frame template with its fixed alignment line;
+LTX: one paragraph) — `references/simpligen-backend.md`.
 
 Connector prompt: "Single continuous camera move, no cuts. Pull up and back out of
 <scene i>, rise into the sky, glide across the connected miniature world, and arrive
@@ -758,5 +797,7 @@ is the thing most likely to be wrong:
 - `references/scrub-engine.js` — the portable, config-driven scrub engine (builds DOM +
   injects CSS; blob-seek, lazy load, seam crossfade, copy, route rail, reduced-motion, and
   phone hardening: mobile encodes, seek-coalescing, iOS priming, safe-area, no-jump resize).
+- `references/simpligen-backend.md` — the local route: SimpliGen preset roster, MCP
+  calls, H3/LTX prompt shapes, the 2026-12-06 connector qualification and its gotchas.
 - `references/index-template.html` — a minimal standalone page that mounts the engine.
 - `references/knockout.py` — border-connected background knockout for floating scenes.

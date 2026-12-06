@@ -46,6 +46,11 @@ cp -R scroll-world/skills/scroll-world ~/.codex/skills/    # Codex
 
 ## Requirements
 
+- **Local route (this fork):** SimpliGen running with its MCP
+  tools connected. Stills (Qwen Image 2.1) and the whole video chain (MiniMax H3 or
+  LTX 2.5 first/last-frame presets) then render on your own GPU at no per-clip cost,
+  at 768p on a 12 GB card; the Monid and Higgsfield CLIs below are not needed. Details
+  and the 2026-12-06 connector test: `references/simpligen-backend.md`.
 - The [Monid CLI](https://monid.ai) with an API key and balance — the **default
   video-chain backend** (Seedance 2.0, billed per clip in USD; see below).
 - The [Higgsfield CLI](https://higgsfield.ai), authenticated (`higgsfield auth login`),
@@ -100,6 +105,7 @@ skills/scroll-world/
 └── references/
     ├── prompts.md              intake checklist + every Higgsfield prompt template
     ├── pipeline.md             copy-paste batch scripts (generate → frames → connectors → encode)
+    ├── simpligen-backend.md    the local route: SimpliGen presets, MCP calls, H3/LTX prompt shapes
     ├── scrub-engine.js         portable, config-driven scrub engine (blob-seek, lazy load, seam crossfade)
     ├── index-template.html     a minimal standalone page that mounts the engine
     └── knockout.py             background knockout for floating scenes
@@ -107,7 +113,9 @@ skills/scroll-world/
 
 ## Notes
 
-- Asset generation costs money (~N image gens on Higgsfield credits + ~2N-1 video
+- On SimpliGen, generation costs GPU time instead of money (about 1.5 min per 5 s
+  connector at 768p on a 12 GB card); the estimate is stated as time.
+- On the cloud route, asset generation costs money (~N image gens on Higgsfield credits + ~2N-1 video
   gens billed per clip on Monid by default; the mobile chain doubles the video gens)
   and takes a while — the skill runs generations in the background and polls. Monid
   pricing is per-token and printed per run; Higgsfield pricing isn't exposed by its

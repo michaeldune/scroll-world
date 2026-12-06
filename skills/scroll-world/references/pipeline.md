@@ -15,6 +15,9 @@ NAMES="farm kitchen shop delivery plaza finale"   # <-- your section ids, in ord
 # DEFAULT backend: Monid pay-per-clip (§7 — gen_dive_monid/gen_conn_monid with
 # VRES=1080p|720p|480p instead of VOPTS). The gen_dive/gen_conn functions in §2/§4
 # below are the Higgsfield-credits FALLBACK (and the only home of kling3_0/mini).
+# LOCAL backend: SimpliGen (simpligen-backend.md) - the agent makes MCP generate calls
+# instead of the gen_* functions, saves results under the same $WORK names, and runs
+# §3, §5 and §6b below unchanged.
 VMODEL=seedance_2_0
 case "$VMODEL" in                                  # per-model flags + durations (bash 3.2 safe)
   kling3_0)          VOPTS="--mode std --sound off";          DIVE_DUR=10; CONN_DUR=5 ;;  # no --resolution param on Kling

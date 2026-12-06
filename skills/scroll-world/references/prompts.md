@@ -27,8 +27,9 @@ Collect and write down:
   (`seedance_2_0_mini`) | standard (`seedance_2_0`) | alternate (`kling3_0`).
   Chosen by cost at SKILL Step 1.7, with the estimated total stated before
   anything renders.
-- `STILLS_SOURCE` — higgsfield (`gpt_image_2`, spends credits) | codex
-  (`image_gen`, subscription-billed; only offer when the Codex CLI is present).
+- `STILLS_SOURCE` — simpligen (Qwen Image 2.1, local, $0; the default when SimpliGen
+  is connected, see simpligen-backend.md) | higgsfield (`gpt_image_2`, spends credits)
+  | codex (`image_gen`, subscription-billed; only offer when the Codex CLI is present).
 
 ## Style preamble (default: clay diorama)
 
@@ -68,7 +69,8 @@ Tips:
   (pipeline §6b), so this is not about surviving a crop — but a centred composition makes
   the portrait renders open cleanly from the same still, and it keeps the dive's focal
   point where the camera actually flies.
-- Aspect `3:2`, `--resolution 2k --quality high`.
+- Aspect `3:2`, `--resolution 2k --quality high`. On SimpliGen: `16:9` (the video
+  presets have no 3:2; a 16:9 still is exactly their 768p frame).
 
 ## Leg prompt — architecture A, continuous forward take (Step 4)
 
@@ -138,7 +140,9 @@ with "the camera flies low across [the scene] toward [focal point]."
 Params by chain model (SKILL Step 4 table): seedance —
 `--mode std --resolution 1080p --aspect_ratio 16:9 --duration 8`, no audio flag;
 kling3_0 — `--mode std --sound off --aspect_ratio 16:9 --duration 10` (no `--resolution`
-param). Same for architecture-A legs.
+param). Same for architecture-A legs. SimpliGen H3 presets: `768p (native)`, 16:9, 8 s,
+and this text goes inside H3's brief format (one-frame template in
+simpligen-backend.md); LTX 2.5 takes it as one paragraph.
 
 ## Connector clip prompt (Step 5)
 
@@ -159,7 +163,9 @@ of it."
 
 seedance: `--mode std --resolution 1080p --aspect_ratio 16:9 --duration 5`; kling3_0:
 `--mode std --sound off --aspect_ratio 16:9 --duration 5`. Connectors need `--end-image`
-→ use a roster model that accepts it (Step 4).
+→ use a roster model that accepts it (Step 4). SimpliGen: pi-H3 `768p (native)` or LTX
+2.5 FML `720p`, 5 s, both frames as `referenceImages`; H3 needs the two-frame brief with
+its alignment line (simpligen-backend.md).
 
 ## Copy per section (for the engine config)
 
