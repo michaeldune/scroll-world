@@ -101,7 +101,7 @@ Connector (two frames; `5.00` = the requested duration, two decimals):
 ```
 How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 5.00-second mark of the target video.
 
-integrated_multimodal_description: [Shot 1] <style tail>, one continuous take with no cuts. It opens on <scene i> as in <Picture 1>. The camera pulls back and rises with medium amplitude at slow speed, then glides forward across the connected miniature world as <scene i+1> slides into view, and descends gently until it sits exactly as in <Picture 2>, where the camera settles and holds. <palette>, smooth graceful slow motion with subtle parallax.
+integrated_multimodal_description: [Shot 1] <style tail>, one continuous take with no cuts. It opens on <scene i> as in <Picture 1>. The camera pulls back and rises with medium amplitude at slow speed until the whole <scene i> island is small below: <its exterior as still i shows it - the building, the props around it, and only the people who work there>. It then glides forward across the empty background, the <scene i> island drifting out of frame, as a second, separate floating island, <scene i+1>, slides into view, and descends gently until it sits exactly as in <Picture 2>, where the camera settles and holds. <palette>, smooth graceful slow motion with subtle parallax.
 overall_soundscape: <one or two quiet sounds>.
 non_diegetic_music: None.
 ```
@@ -128,3 +128,12 @@ almost as-is.
   the format's frame-anchor marker).
 - **A connector still pops**: same law as every backend - its two pictures must be the
   ACTUAL extracted frames of the neighbouring dives (SKILL Step 5), not the stills.
+- **The outgoing scene turns into the next one mid-connector.** A connector starts on
+  the dive's last frame, a close-up, so H3 has never seen scene i from outside and
+  builds its exterior from Picture 2. Measured 2026-12-06 (Terra Roast test, pi-H3
+  768p): roastery -> cafe pulled back to a roastery with the cafe's striped awning and
+  tables on seed 4242 and again on seed 7319, so a re-roll does not fix it. Describing
+  the roastery's exterior from its still (brick building, chimney, bean sacks, cart,
+  only the roaster working there) on the same seed 7319 gave the right building and a
+  clean cafe arrival, with the seams unchanged (28.0 / 32.5 dB). Always fill the
+  exterior slot in the connector template from still i.
