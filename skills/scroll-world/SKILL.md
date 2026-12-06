@@ -50,12 +50,12 @@ not the framework.
    present.** `get_status` must report `engineRunning: true`, and `list_capabilities`
    must show the chosen still and video presets as `localReady`
    (`references/simpligen-backend.md` has the roster). Then stills AND chain render
-   locally at $0, items 1, 2 and 5 below are skipped, and only ffmpeg (3) and the
+   locally at no per-clip cost, items 1, 2 and 5 below are skipped, and only ffmpeg (3) and the
    optional knockout tool (4) are needed. No SimpliGen tools, or the user wants the
    1080p cloud chain: continue with item 1.
 1. **Monid CLI — the default cloud video-chain backend.** Check `monid --version`,
    `monid keys list` (active key) and `monid balance` — the chain is billed per
-   clip in USD (Step 1.7 has the numbers; a 1080p N=6 chain ≈ $27). If the CLI is
+   clip in USD (Step 1.7 has the numbers; a 1080p N=6 chain ≈ 27 USD). If the CLI is
    missing or the balance can't cover the chain, say so and fall back to
    rendering the chain on Higgsfield credits instead — same model, same
    pipeline, different biller (Step 4 → Monid backend).
@@ -162,7 +162,7 @@ default. Cover:
    render tiers (`AskUserQuestion`), then compute and state the estimated total for
    the user's N scenes — `N stills + (2N−1) videos [videos ×2 if mobile] + ~15%
    re-roll headroom` — and get a go before generating.
-   - **SimpliGen (local) instead of the tiers below**: $0 per clip, priced in GPU
+   - **SimpliGen (local) instead of the tiers below**: no per-clip cost, priced in GPU
      time. Tiers: Draft = pi-H3 at 480p, Standard = pi-H3 at 768p (default),
      Quality = PRISM DMAD PDMD at 768p (preset ids and the untested cases in
      `references/simpligen-backend.md`). Measured on a 12 GB card: 1–1.5 min per
@@ -182,11 +182,11 @@ default. Cover:
      unprompted when the balance reads tight.
    - **Backend — Monid is the DEFAULT biller for the chain** (Step 0.1; wiring
      in pipeline.md → Monid backend). Same Seedance 2.0, per-clip USD instead of
-     credits. Token-priced `width × height × 24 × seconds / 1024` at $7/1M
-     (480p/720p) or $7.7/1M (1080p) — measured: 1080p 8s dive ≈ $2.99, 5s
-     connector ≈ $1.87; 720p ≈ $1.21 / $0.76; 480p ≈ $0.28 / $0.35. An N=6
-     desktop chain ≈ $27 at 1080p / ~$11 at 720p vs Higgsfield Plus-monthly ≈
-     $32 / $16 — ~15% cheaper per clip, parity with Plus-annual; structurally
+     credits. Token-priced `width × height × 24 × seconds / 1024` at 7 USD per 1M
+     tokens (480p/720p) or 7.7 USD per 1M (1080p) — measured, in USD: 1080p 8s
+     dive ≈ 2.99, 5s connector ≈ 1.87; 720p ≈ 1.21 / 0.76; 480p ≈ 0.28 / 0.35. An
+     N=6 desktop chain ≈ 27 at 1080p / ~11 at 720p vs Higgsfield Plus-monthly ≈
+     32 / 16 — ~15% cheaper per clip, parity with Plus-annual; structurally
      better for one-off builds (pay-per-use, no monthly expiry). On Monid the
      Draft/previz tier is simply the **same endpoint at 480p** — no model swap,
      so previz→final stays one-model by construction. State `monid balance`
@@ -312,7 +312,7 @@ against the CLI:
 | `kling3_0` | ✓ / ✓ | Full chain — tested: `--mode std --sound off --duration 5` with start+end images accepted, seams frame-lock cleanly. **No `--resolution` param** (don't pass one; `--mode std` returns **720p native** — encode what ffprobe reports, never upscale). Sound defaults **on** → `--sound off`. `--duration` default 5, try 10 for legs. Different content filter than Seedance — the sanctioned NSFW fallback. |
 | `seedance_2_0_mini` | ✓ / ✓ | Cheap draft tier that keeps frame-locking (720p). The previz tier: run the whole chain here first, then re-render final legs on the full model — still seamless, so it translates directly. |
 
-**SimpliGen roster (local, $0):** the same rule holds — every chained clip needs a
+**SimpliGen roster (local, no per-clip cost):** the same rule holds — every chained clip needs a
 first frame, connectors a last frame too. `minimax-h3-pi-i2v` (pi-H3, 768p) takes
 both and does dives, connectors and legs — the SimpliGen default; PRISM DMAD PDMD is
 its slower quality tier; `ltx-2.5-fml-int8` (720p) frame-locks connectors but
@@ -362,7 +362,7 @@ biller or for Higgsfield-only models):
 
 - **Leg probe** (prompt + `first_frame` image): output frame 0 ≡ input still
   (PSNR 31.6 dB), forward-glide prompt obeyed, billed the advertised cell
-  ($0.279 / 480p 4s).
+  (0.279 USD / 480p 4s).
 - **Connector probe** (prompt + `first_frame` + `last_frame`): start locked
   (31.6 dB); the end **lands close but not pixel-perfect** (27.5 dB, same
   composition, prop-level drift) — the exact end-image behavior Seedance shows
@@ -376,11 +376,11 @@ The I/O contract differs from the Higgsfield CLI — three rules:
    base64 data URLs are **rejected** ("Must be a public https:// URL or an
    asset://<id> reference"). Local frames travel through Monid's free workspace
    file system: `sfs /put` → `curl -T` the bytes → `sfs /cat` returns a signed
-   public URL to paste into the body ($0, explicitly built for this).
+   public URL to paste into the body (free, explicitly built for this).
 2. **Pass `ratio` explicitly** (`16:9`, or `9:16` for the mobile chain) — the
    adaptive default follows the input image's aspect instead.
 3. **Bill-check every clip**: cost is token-priced
-   (`w × h × 24 × sec / 1024` at $7–7.7/1M); read `cost.value` off each run.
+   (`w × h × 24 × sec / 1024` at 7–7.7 USD per 1M tokens); read `cost.value` off each run.
 
 History that shaped these rules (still true as of 2026-07-25): the seedance
 endpoints were text-to-video-only until late July 2026 — **re-`inspect` before
@@ -762,7 +762,7 @@ is the thing most likely to be wrong:
   in `monid runs list`). Result URLs expire (~24–48 h) — download immediately.
 - **Monid minimax drops the image when a prompt is present** → `prompt` +
   `first_frame_image` together returns an unrelated t2v clip AND bills the wrong matrix
-  cell ($0.56 vs $0.28 observed). Image-only frame-locks but has no camera control.
+  cell (0.56 vs 0.28 USD observed). Image-only frame-locks but has no camera control.
   Until the wrapper is fixed, that endpoint can't chain — use Monid's seedance-2.0.
   (The model itself is fine — the same prompt+image via Higgsfield `minimax_hailuo`
   frame-locks.)
