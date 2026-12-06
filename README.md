@@ -10,6 +10,10 @@ from *outside* each scene *into* its interior, then flows on to the next scene w
 cuts**. One continuous connected flight through a little generated world (think the Emons
 logistics site, applied to whatever you want).
 
+**Live demo (this fork's local route):** [Terra Roast](https://michaeldune.github.io/terra-roast-scroll-world/)
+— three scenes rendered entirely on one 12 GB GPU through SimpliGen at 768p, with a
+native 9:16 version on phones ([source](https://github.com/michaeldune/terra-roast-scroll-world)).
+
 ## Install
 
 ### Claude Code — as a plugin (recommended)
